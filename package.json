@@ -13,5 +13,8 @@
   },
   "dependencies": {
     "astro": "^4.16.18"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.3"
   }
 }

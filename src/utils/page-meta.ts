@@ -1,22 +1,23 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve } from 'node:path';
+import type { Dirent } from 'node:fs';
 import type { CollectionEntry } from 'astro:content';
 
 const DEFAULT_DESCRIPTION = "true tranquility doesn’t come easy.";
 const DESCRIPTION_LIMIT = 160;
-const pagesDir = path.join(process.cwd(), 'src/pages');
+const pagesDir = join(process.cwd(), 'src/pages');
 
 const excludedComponents = new Set(['Nav.astro', 'Footer.astro', 'BaseLayout.astro']);
 
-function normalizeWhitespace(value: string) {
+function normalizeWhitespace(value: string): string {
   return value.replace(/\s+/g, ' ').trim();
 }
 
-function stripFrontMatter(source: string) {
+function stripFrontMatter(source: string): string {
   return source.replace(/^\s*---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
 }
 
-function stripAstroExpressions(source: string) {
+function stripAstroExpressions(source: string): string {
   let next = source;
   let previous = '';
 
@@ -28,7 +29,7 @@ function stripAstroExpressions(source: string) {
   return next;
 }
 
-function stripMarkup(source: string) {
+function stripMarkup(source: string): string {
   return source
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
@@ -45,31 +46,31 @@ function stripMarkup(source: string) {
     .replace(/[{}]/g, ' ');
 }
 
-function getImportedAstroFiles(filePath: string) {
-  const source = fs.readFileSync(filePath, 'utf8');
+function getImportedAstroFiles(filePath: string): string[] {
+  const source = readFileSync(filePath, 'utf8');
   const imports = source.matchAll(/import\s+(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]/g);
-  const dir = path.dirname(filePath);
+  const dir = dirname(filePath);
 
   return [...imports]
     .map((match) => match[1])
     .filter((specifier) => specifier.startsWith('.') && specifier.endsWith('.astro'))
-    .map((specifier) => path.resolve(dir, specifier));
+    .map((specifier) => resolve(dir, specifier));
 }
 
-function shouldSkipComponent(filePath: string) {
-  return excludedComponents.has(path.basename(filePath));
+function shouldSkipComponent(filePath: string): boolean {
+  return excludedComponents.has(basename(filePath));
 }
 
-function extractVisibleText(filePath: string, seen = new Set<string>()) {
-  const resolvedPath = path.resolve(filePath);
+function extractVisibleText(filePath: string, seen = new Set<string>()): string {
+  const resolvedPath = resolve(filePath);
 
-  if (seen.has(resolvedPath) || !fs.existsSync(resolvedPath)) {
+  if (seen.has(resolvedPath) || !existsSync(resolvedPath)) {
     return '';
   }
 
   seen.add(resolvedPath);
 
-  const source = fs.readFileSync(resolvedPath, 'utf8');
+  const source = readFileSync(resolvedPath, 'utf8');
   const textFromThisFile = stripMarkup(stripAstroExpressions(stripFrontMatter(source)));
   const textFromImports = getImportedAstroFiles(resolvedPath)
     .filter((file) => !shouldSkipComponent(file))
@@ -79,14 +80,14 @@ function extractVisibleText(filePath: string, seen = new Set<string>()) {
   return normalizeWhitespace(`${textFromThisFile} ${textFromImports}`);
 }
 
-function filePathToRoute(filePath: string) {
-  const relative = path.relative(pagesDir, filePath).replace(/\\/g, '/');
+function filePathToRoute(filePath: string): string | undefined {
+  const relativePath = relative(pagesDir, filePath).replace(/\\/g, '/');
 
-  if (relative === 'index.astro') {
+  if (relativePath === 'index.astro') {
     return '/';
   }
 
-  const withoutExt = relative.replace(/\.astro$/, '');
+  const withoutExt = relativePath.replace(/\.astro$/, '');
 
   if (withoutExt.endsWith('/index')) {
     return `/${withoutExt.slice(0, -'/index'.length)}/`;
@@ -100,8 +101,8 @@ function filePathToRoute(filePath: string) {
 }
 
 function walkAstroFiles(dir: string): string[] {
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const fullPath = path.join(dir, entry.name);
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry: Dirent) => {
+    const fullPath = join(dir, entry.name);
 
     if (entry.isDirectory()) {
       return walkAstroFiles(fullPath);
