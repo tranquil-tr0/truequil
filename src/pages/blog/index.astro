@@ -1,0 +1,74 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import { getCollection, type CollectionEntry } from "astro:content";
+import { getPageDescription, getPostDescription } from "../../utils/page-meta";
+
+type BlogEntry = CollectionEntry<"blog">;
+
+const posts: BlogEntry[] = (
+    await getCollection("blog", (entry: BlogEntry) => !entry.data.draft)
+).sort(
+    (a: BlogEntry, b: BlogEntry) =>
+        b.data.date.getTime() - a.data.date.getTime(),
+);
+const description = getPageDescription(Astro.url.pathname);
+---
+
+<BaseLayout title="truequil blog" description={description}>
+    <Nav />
+
+    <main class="blog-page">
+        <section class="blog-intro">
+            <p class="eyebrow">blog</p>
+            <h1>Notes</h1>
+            <p>Reflections on things done.</p>
+        </section>
+
+        <section class="post-list" aria-label="Blog posts">
+            {
+                posts.map((post) => {
+                    const { data, slug } = post;
+
+                    return (
+                        <a class="post-card" href={`/blog/${slug}/`}>
+                            <div class="post-card__left">
+                                <time
+                                    class="post-card__meta"
+                                    datetime={data.date.toISOString()}
+                                >
+                                    {data.date.toLocaleDateString("en-US", {
+                                        month: "short",
+                                        day: "numeric",
+                                    })}
+                                </time>
+                                <h2>{data.title}</h2>
+                                <p>{getPostDescription(post)}</p>
+                            </div>
+                            <span class="post-card__read">
+                                Read note
+                                <svg
+                                    class="post-card__arrow"
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </span>
+                        </a>
+                    );
+                })
+            }
+        </section>
+    </main>
+
+    <Footer />
+</BaseLayout>

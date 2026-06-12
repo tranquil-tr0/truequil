@@ -1,0 +1,32 @@
+---
+const truths = [
+  {
+    label: 'Ma Jaya Sati Bhagavati',
+    value: 'Quiet the mind, and the soul will speak.'
+  },
+  {
+    label: 'Laozi',
+    value: 'Immersed within the heart of the void, keep tranquility\u2019s essence.'
+  },
+  {
+    label: 'Thích Nhất Hạnh',
+    value: 'Feelings come and go like clouds in a windy sky.'
+  }
+];
+---
+<section class="hero">
+  <div class="hero__left">
+    <h1 class="hero__headline">
+      <span class="hero__line"><em>true</em> tran<em>quil</em>ity</span>
+      <span class="hero__continuation">doesn't come easy.</span>
+    </h1>
+  </div>
+  <aside class="hero__truths">
+    {truths.map((truth) => (
+      <div class="truth-row">
+        <span class="truth-row__label">{truth.label}</span>
+        <span class="truth-row__value">{truth.value}</span>
+      </div>
+    ))}
+  </aside>
+</section>

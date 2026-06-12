@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { getPageDescription } from '../utils/page-meta';
+
+const description = getPageDescription(Astro.url.pathname);
+---
+<BaseLayout title="about tranquil" description={description}>
+  <Nav />
+
+  <main class="about-page">
+    <section class="about-intro">
+      <p class="eyebrow">about</p>
+      <h1>About truequil</h1>
+      <p>
+        This page hasn't been build yet. Stay tuned!
+      </p>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>

@@ -1,0 +1,19 @@
+@import url("https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Mulish:wght@200;300;400&display=swap");
+
+:root {
+  --color-bg: #f2ebe3;
+  --color-text: #2a1e17;
+  --color-muted: rgba(42, 30, 23, 0.62);
+  --color-faint: rgba(42, 30, 23, 0.72);
+  --color-divider: rgba(42, 30, 23, 0.09);
+  --color-border: rgba(42, 30, 23, 0.1);
+  --color-btn-bg: #2a1e17;
+  --color-btn-text: #f2ebe3;
+
+  --font-serif: "Lora", serif;
+  --font-sans: "Mulish", sans-serif;
+
+  --pad-x: 22px;
+  --pad-y: 28px;
+  --gap-hero: 32px;
+}
